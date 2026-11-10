@@ -98,7 +98,10 @@ persisten en LocalStorage.
 - **Fotos reales**: los 18 productos usan fotografías remotas de Unsplash. Si una imagen no carga,
   se muestra `/images/placeholder.svg` como respaldo.
 - **Base de datos ampliada**: `db.json` incluye `products` (18), `categories` (9), `users` (2),
-  `settings` (1), `reviews` (9) y `orders` (5), con campos ampliados en cada producto.
+  `settings` (1), `reviews` (9) y `orders` (6), con campos ampliados en cada producto.
+- **Registro de cuentas**: formulario público en `/registro` con validación, control de correo
+  duplicado y alta del usuario en `db.json`. Al registrarse, la sesión se inicia automáticamente con
+  rol `user`.
 - **Perfil con historial y dashboard**: pedidos con estado, detalle de cada compra, total invertido,
   ticket promedio, productos comprados, categoría favorita, consumo por categoría y reseñas propias.
 - **Modo claro/oscuro**: contexto de tema, persistencia en LocalStorage, detección de preferencia del
@@ -117,6 +120,7 @@ persisten en LocalStorage.
 | `/productos/:id` | Público | Detalle, ficha técnica y reseñas |
 | `/carrito` | Público | Carrito persistente con resumen de compra |
 | `/login` | Público | Inicio de sesión simulado |
+| `/registro` | Público | Creación de una cuenta nueva |
 | `/checkout` | Autenticado | Datos de envío, pago simulado y confirmación |
 | `/perfil` | Autenticado | Historial, dashboard, reseñas y datos de cuenta |
 | `/perfil/pedidos/:id` | Autenticado | Detalle de un pedido propio (o cualquiera si es admin) |
@@ -141,6 +145,8 @@ persisten en LocalStorage.
 10. Probar el botón de tema claro/oscuro en la navbar y recargar: la preferencia se conserva.
 11. Cerrar sesión e ingresar con `user@hardstore.com` / `user123`. Intentar abrir `/admin`
     manualmente: la app muestra la página de acceso denegado.
+12. Cerrar sesión, entrar a `/registro`, crear una cuenta nueva y comprobar que la sesión se inicia
+    automáticamente y que el usuario quedó guardado en `db.json`.
 
 ## Prueba sugerida del CRUD con la API
 
@@ -229,7 +235,8 @@ hardstore/
 │   │   ├── OrderDetail.jsx
 │   │   ├── ProductDetail.jsx
 │   │   ├── Products.jsx
-│   │   └── Profile.jsx
+│   │   ├── Profile.jsx
+│   │   └── Register.jsx        # Alta de cuenta nueva
 │   ├── services/
 │   │   └── api.js              # Cliente fetch de JSON Server
 │   ├── utils/
@@ -280,11 +287,12 @@ El cliente HTTP está en `src/services/api.js` y contempla:
 
 - `products`: 18 productos con datos comerciales y técnicos.
 - `categories`: 9 categorías con nombre, ícono y texto descriptivo.
-- `users`: 2 usuarios simulados para iniciar sesión (`admin` y `user`).
+- `users`: 2 usuarios simulados para iniciar sesión (`admin` y `user`). Las cuentas creadas desde
+  `/registro` se agregan a esta colección.
 - `settings`: configuración de envío, métodos de pago, marcas de tarjeta, estados de pedido y
   provincias.
 - `reviews`: 9 reseñas iniciales con calificación, comentario y votos.
-- `orders`: 5 pedidos iniciales con distintos estados y medios de pago.
+- `orders`: 6 pedidos iniciales con distintos estados y medios de pago.
 - El checkout simula la pasarela de pago y **no procesa dinero real**.
 - Nunca se persiste el número completo de tarjeta ni el CVV; solo se guarda una etiqueta como
   `Visa •••• 4242 · 3 cuotas`.

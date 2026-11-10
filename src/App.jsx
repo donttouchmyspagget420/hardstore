@@ -15,6 +15,7 @@ import Profile from './pages/Profile'
 import OrderDetail from './pages/OrderDetail'
 import Admin from './pages/Admin'
 import Login from './pages/Login'
+import Register from './pages/Register'
 import AccessDenied from './pages/AccessDenied'
 import NotFound from './pages/NotFound'
 
@@ -33,6 +34,7 @@ function App() {
                     <Route path="productos/:id" element={<ProductDetail />} />
                     <Route path="carrito" element={<Cart />} />
                     <Route path="login" element={<Login />} />
+                    <Route path="registro" element={<Register />} />
                     <Route element={<ProtectedRoute />}>
                       <Route path="checkout" element={<Checkout />} />
                       <Route path="perfil" element={<Profile />} />

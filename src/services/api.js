@@ -50,6 +50,7 @@ export const categoryApi = {
 
 export const userApi = {
   getByEmail: (email) => request(`/users?email=${encodeURIComponent(email)}`),
+  create: (user) => request('/users', { method: 'POST', body: JSON.stringify(user) }),
 }
 
 export const settingsApi = {

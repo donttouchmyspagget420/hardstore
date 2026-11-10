@@ -880,18 +880,6 @@ p {
   z-index: 1;
 }
 
-.login-features li {
-  display: flex;
-  gap: 0.55rem;
-  margin-bottom: 0.5rem;
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.85rem;
-}
-
-.login-features i {
-  color: #34d399;
-}
-
 /* ------------------------------------------------------------
    Estados 403 / 404 / vacío
    ------------------------------------------------------------ */

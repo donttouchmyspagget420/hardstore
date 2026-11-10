@@ -416,7 +416,7 @@
       "longDescription": "El Frost 240 mantiene a raya las temperaturas de procesadores de alto consumo. Su radiador de 240 mm y sus dos ventiladores PWM generan un flujo de aire constante con un nivel de ruido contenido.\n\nLa bomba de cámara cerrada evita el mantenimiento y el bloque de cobre mejora la transferencia térmica. La iluminación ARGB se sincroniza con las placas base compatibles.",
       "price": 119.99,
       "category": "Refrigeración",
-      "stock": 2,
+      "stock": 0,
       "image": "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=1200&q=80",
       "featured": false,
       "warranty": "36 meses",
@@ -645,36 +645,20 @@
         {
           "id": "visa",
           "label": "Visa",
-          "prefixes": [
-            "4"
-          ]
+          "prefixes": ["4"]
         },
         {
           "id": "mastercard",
           "label": "Mastercard",
-          "prefixes": [
-            "51",
-            "52",
-            "53",
-            "54",
-            "55"
-          ]
+          "prefixes": ["51", "52", "53", "54", "55"]
         },
         {
           "id": "amex",
           "label": "American Express",
-          "prefixes": [
-            "34",
-            "37"
-          ]
+          "prefixes": ["34", "37"]
         }
       ],
-      "orderStatusFlow": [
-        "Confirmado",
-        "Preparando",
-        "Enviado",
-        "Entregado"
-      ],
+      "orderStatusFlow": ["Confirmado", "Preparando", "Enviado", "Entregado"],
       "orderStatuses": {
         "Confirmado": {
           "tone": "info",
@@ -742,11 +726,7 @@
       "createdAt": "2026-10-18T14:20:00.000Z",
       "likes": 3,
       "dislikes": 0,
-      "likedBy": [
-        "u-cliente",
-        "u-admin",
-        "u-javier"
-      ],
+      "likedBy": ["u-cliente", "u-admin", "u-javier"],
       "dislikedBy": []
     },
     {
@@ -760,10 +740,7 @@
       "createdAt": "2026-10-22T18:40:00.000Z",
       "likes": 2,
       "dislikes": 0,
-      "likedBy": [
-        "u-sofia",
-        "u-cliente"
-      ],
+      "likedBy": ["u-sofia", "u-cliente"],
       "dislikedBy": []
     },
     {
@@ -791,13 +768,8 @@
       "createdAt": "2026-10-05T08:50:00.000Z",
       "likes": 2,
       "dislikes": 1,
-      "likedBy": [
-        "u-cliente",
-        "u-admin"
-      ],
-      "dislikedBy": [
-        "u-javier"
-      ]
+      "likedBy": ["u-cliente", "u-admin"],
+      "dislikedBy": ["u-javier"]
     },
     {
       "id": 7,
@@ -810,9 +782,7 @@
       "createdAt": "2026-10-19T20:10:00.000Z",
       "likes": 1,
       "dislikes": 0,
-      "likedBy": [
-        "u-cliente"
-      ],
+      "likedBy": ["u-cliente"],
       "dislikedBy": []
     },
     {
@@ -827,9 +797,7 @@
       "likes": 0,
       "dislikes": 1,
       "likedBy": [],
-      "dislikedBy": [
-        "u-cliente"
-      ]
+      "dislikedBy": ["u-cliente"]
     },
     {
       "id": 10,
@@ -842,10 +810,7 @@
       "createdAt": "2026-10-09T10:45:00.000Z",
       "likes": 2,
       "dislikes": 0,
-      "likedBy": [
-        "u-admin",
-        "u-maria"
-      ],
+      "likedBy": ["u-admin", "u-maria"],
       "dislikedBy": []
     },
     {
@@ -859,10 +824,7 @@
       "createdAt": "2026-10-26T12:00:00.000Z",
       "likes": 2,
       "dislikes": 0,
-      "likedBy": [
-        "u-cliente",
-        "u-admin"
-      ],
+      "likedBy": ["u-cliente", "u-admin"],
       "dislikedBy": []
     },
     {
@@ -876,9 +838,7 @@
       "createdAt": "2026-10-16T15:20:00.000Z",
       "likes": 1,
       "dislikes": 0,
-      "likedBy": [
-        "u-javier"
-      ],
+      "likedBy": ["u-javier"],
       "dislikedBy": []
     }
   ],
@@ -1074,6 +1034,38 @@
         "phone": "5665165"
       },
       "id": 5
+    },
+    {
+      "userId": "u-cliente",
+      "userName": "Carlos Cliente",
+      "userEmail": "user@hardstore.com",
+      "items": [
+        {
+          "productId": 15,
+          "name": "Refrigeración Líquida Frost 240",
+          "category": "Refrigeración",
+          "price": 119.99,
+          "quantity": 2,
+          "image": "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=1200&q=80"
+        }
+      ],
+      "subtotal": 239.98,
+      "shipping": 19.99,
+      "total": 259.97,
+      "paymentMethod": "Tarjeta de crédito",
+      "paymentDetail": "Visa •••• 2424 · 1 cuota",
+      "paymentStatus": "Pago aprobado (simulado)",
+      "status": "Confirmado",
+      "createdAt": "2026-11-10T18:22:46.442Z",
+      "shippingAddress": {
+        "fullName": "Carlos Cliente",
+        "address": "dasadasdsadsadsad",
+        "city": "asdssadsadsad",
+        "province": "Buenos Aires",
+        "postalCode": "1561531531",
+        "phone": "651655165156"
+      },
+      "id": 6
     }
   ]
 }

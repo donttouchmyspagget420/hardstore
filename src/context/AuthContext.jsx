@@ -64,6 +64,52 @@ function AuthProvider({ children }) {
     }
   }, [])
 
+  const register = useCallback(async ({ name, email, password }) => {
+    const normalizedName = name.trim()
+    const normalizedEmail = email.trim().toLowerCase()
+
+    if (normalizedName.length < 3 || !normalizedEmail || password.length < 6) {
+      return { ok: false, error: 'Revisá los datos ingresados para crear la cuenta.' }
+    }
+
+    try {
+      const existing = await userApi.getByEmail(normalizedEmail)
+      if (Array.isArray(existing) && existing.length > 0) {
+        return { ok: false, error: 'Ya existe una cuenta con ese correo electrónico.' }
+      }
+
+      const id =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : `u-${Date.now()}`
+
+      const created = await userApi.create({
+        id,
+        name: normalizedName,
+        email: normalizedEmail,
+        password,
+        role: 'user',
+      })
+
+      const sessionUser = {
+        id: created.id,
+        name: created.name,
+        email: created.email,
+        role: created.role,
+      }
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionUser))
+      setUser(sessionUser)
+
+      return { ok: true, user: sessionUser }
+    } catch (requestError) {
+      return {
+        ok: false,
+        error: requestError.message || 'No se pudo crear la cuenta.',
+      }
+    }
+  }, [])
+
   const logout = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY)
     setUser(null)
@@ -75,9 +121,10 @@ function AuthProvider({ children }) {
       isAuthenticated: Boolean(user),
       isAdmin: user?.role === 'admin',
       login,
+      register,
       logout,
     }),
-    [user, login, logout],
+    [user, login, register, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
