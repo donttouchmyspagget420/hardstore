@@ -120,7 +120,7 @@ function Admin() {
     <>
       <section className="page-hero">
         <div className="container py-5">
-          <nav aria-label="breadcrumb">
+          <nav aria-label="Ruta de navegación">
             <ol className="breadcrumb">
               <li className="breadcrumb-item">
                 <Link to="/">Inicio</Link>
@@ -135,13 +135,19 @@ function Admin() {
               <span className="section-kicker text-brand">Panel de administración</span>
               <h1 className="display-5 fw-bold text-white mb-2">Hola, {user?.name?.split(' ')[0]}</h1>
               <p className="text-white-50 mb-0">
-                Gestioná el catálogo: creá, editá y eliminá productos con persistencia en JSON Server.
+                Gestioná el catálogo: creá, editá y eliminá productos con persistencia en la base de datos.
               </p>
             </div>
-            <button type="button" className="btn btn-brand btn-lg align-self-start" onClick={handleNewProduct}>
-              <i className="bi bi-plus-lg me-2" aria-hidden="true" />
-              Nuevo producto
-            </button>
+            <div className="d-flex flex-wrap gap-2 align-self-start">
+              <Link className="btn btn-outline-light btn-lg" to="/admin/categorias">
+                <i className="bi bi-tags me-2" aria-hidden="true" />
+                Categorías
+              </Link>
+              <button type="button" className="btn btn-brand btn-lg" onClick={handleNewProduct}>
+                <i className="bi bi-plus-lg me-2" aria-hidden="true" />
+                Nuevo producto
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -161,7 +167,7 @@ function Admin() {
             <div className="admin-stat">
               <span className="admin-stat-icon"><i className="bi bi-stack" aria-hidden="true" /></span>
               <div>
-                <span className="admin-stat-label">Unidades en stock</span>
+                <span className="admin-stat-label">Unidades en inventario</span>
                 <strong>{loading ? '—' : formatNumber(stats.totalStock)}</strong>
               </div>
             </div>
@@ -181,7 +187,7 @@ function Admin() {
                 <i className="bi bi-exclamation-triangle" aria-hidden="true" />
               </span>
               <div>
-                <span className="admin-stat-label">Stock bajo o agotado</span>
+                <span className="admin-stat-label">Bajo o agotado</span>
                 <strong>{loading ? '—' : formatNumber(stats.lowStock)}</strong>
               </div>
             </div>
@@ -275,7 +281,7 @@ function Admin() {
                           <th scope="col">Producto</th>
                           <th scope="col">Categoría</th>
                           <th scope="col" className="text-end">Precio</th>
-                          <th scope="col" className="text-center">Stock</th>
+                          <th scope="col" className="text-center">Existencias</th>
                           <th scope="col" className="text-end">Acciones</th>
                         </tr>
                       </thead>

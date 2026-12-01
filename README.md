@@ -1,30 +1,45 @@
-# HardStore · Gestor de Productos
+# HardStore · E-commerce full stack
 
-Trabajo Práctico Final de **Aplicaciones Móviles** (Plataformas de Desarrollo).
+Trabajo Práctico Final de **Plataformas de Desarrollo**.
 
-Aplicación web construida con **React + Vite**, estilizada con **Bootstrap 5** y conectada a un
-backend provisional con **JSON Server**. Además del catálogo público y el CRUD administrativo
-pedidos por la consigna, el proyecto incluye carrito, checkout con pagos simulados, reseñas con
-likes/dislikes, perfil con historial y dashboard, y modo claro/oscuro.
+Aplicación web completa de e-commerce construida con **React + Vite + Bootstrap 5** en el frontend y
+**Node.js + Express + Prisma + SQLite** en el backend. La autenticación es real con **JWT** y
+contraseñas hasheadas con **bcrypt**, las rutas se protegen por rol y todos los datos se leen y
+escriben en una base de datos mediante la API.
+
+Incluye catálogo público, carrito persistente, checkout con pago simulado, reseñas con votos, perfil
+con historial, panel de administración con dos CRUD completos, modo claro/oscuro y notificaciones.
 
 ---
 
-## Demo rápida
+## Puesta en marcha
 
 ```bash
 npm install
+cp .env.example .env
+npm run prisma:generate
+npm run db:setup
 npm run dev:full
 ```
 
-- Aplicación: <http://localhost:5173>
-- API JSON Server: <http://localhost:3001/products>
+- Frontend: <http://localhost:5173>
+- API: <http://localhost:3001/api>
+- Health check: <http://localhost:3001/api/health>
 
-`npm run dev:full` levanta la API y Vite al mismo tiempo con `concurrently`.
+`npm run db:setup` aplica las migraciones de Prisma y carga los datos iniciales de `db.json`.
 
-También se pueden ejecutar en dos terminales:
+Si el gestor de paquetes bloquea los scripts de instalación de Prisma, aprobalos y regenerá el
+cliente:
 
 ```bash
-npm run server   # JSON Server en http://localhost:3001
+npm install-scripts approve @prisma/client @prisma/engines prisma
+npm run prisma:generate
+```
+
+También se pueden ejecutar los procesos en dos terminales:
+
+```bash
+npm run server   # API Express con recarga automática
 npm run dev      # Vite en http://localhost:5173
 ```
 
@@ -32,86 +47,72 @@ npm run dev      # Vite en http://localhost:5173
 
 | Rol | Correo | Contraseña | Permisos |
 | --- | --- | --- | --- |
-| Administrador | `admin@hardstore.com` | `admin123` | Comprar, opinar, ver su perfil y gestionar el catálogo |
-| Usuario | `user@hardstore.com` | `user123` | Comprar, opinar y consultar su historial |
-| Visitante | — | — | Catálogo, detalle, carrito y acceso al login |
+| Administrador | `admin@hardstore.com` | `admin123` | Comprar, opinar, ver su perfil, gestionar productos y categorías, y actualizar estados de pedidos |
+| Usuario | `user@hardstore.com` | `user123` | Comprar, opinar, consultar su historial y sus pedidos |
+| Visitante | — | — | Catálogo, detalle, carrito, login y registro |
 
-La autenticación es **simulada** con fines académicos. Los usuarios de prueba se cargan desde
-`db.json` y el login se valida en el cliente. En LocalStorage solo se guardan `id`, `name`, `email`
-y `role` del usuario; **nunca la contraseña**. El carrito y la preferencia de tema también se
-persisten en LocalStorage.
+Las cuentas se guardan en la base con contraseñas hasheadas. El registro público crea usuarios con
+rol `user`. Además de las dos cuentas de prueba, la semilla incluye tres autores históricos de
+reseñas (`u-maria`, `u-javier` y `u-sofia`).
 
 ---
 
-## Funcionalidades
+## Requisitos de la consigna
 
-### Consignas obligatorias
+### Frontend
 
-- Proyecto React + Vite con carpetas organizadas (`components`, `pages`, `context`, `hooks`,
-  `services`, `data`, `utils`).
-- Componentes reutilizables con props: `Navbar`, `ProductCard`, `ProductForm`, `Footer`, más
+- **Más de 5 componentes propios** con props: `Navbar`, `ProductCard`, `ProductForm`, `Footer`,
   `SearchBar`, `ConfirmModal`, `Loader`, `ErrorMessage`, `EmptyState`, `ProtectedRoute`, `Layout`,
   `QuantityControl`, `StarRating`, `ReviewsSection`, `OrderStatusBadge` y `ThemeToggle`.
-- Catálogo con **18 productos** cargados desde JSON Server y renderizados dinámicamente con
-  `map()` y `key`. Cada producto tiene nombre, descripción, precio, categoría, stock, imagen y datos
-  ampliados (marca, SKU, descripción larga, destacados, especificaciones y garantía).
-- `useState` + `useEffect` para consultar la API, con estados de carga, error y reintento.
-- React Router DOM con navegación sin recarga:
-  - `/` → Inicio
-  - `/productos` → Catálogo
-  - `/productos/:id` → Detalle con parámetro dinámico
-  - `/admin` → Administración (protegida por rol)
-- CRUD completo contra JSON Server sobre `products`:
-  - **GET** `/products` y `/products/:id`
-  - **POST** `/products`
-  - **PATCH** `/products/:id`
-  - **DELETE** `/products/:id`
-- Formulario reutilizable para crear y editar, con validaciones y vista previa de imagen. También
-  permite editar los campos ampliados del producto.
-- Persistencia real en `db.json` y actualización automática de la interfaz.
+- **Estado con Hooks**: `useState`, `useEffect`, `useMemo`, `useCallback`, `useRef`,
+  `useDeferredValue` y `useId`.
+- **Custom Hooks propios**: `useProducts`, `useProduct`, `useOrders`, `useOrder` y `useReviews`.
+- **React Context** para estado global: autenticación, carrito, configuración de la tienda, tema y
+  notificaciones.
+- **Formularios con validaciones**: login, registro, producto, categoría, reseña, checkout y
+  búsqueda.
+- **LocalStorage**: sesión con token JWT, carrito y preferencia de tema.
+- **React Router DOM** con rutas públicas, privadas y protegidas por rol.
+- **Peticiones HTTP** con `fetch`: GET, POST, PUT/PATCH y DELETE.
+- **Modal con React Portals**: `ConfirmModal` se renderiza con `createPortal` sobre `document.body`.
 
-### Nivel intermedio
+### Backend
 
-- Buscador dinámico por nombre en tiempo real.
-- Filtro por categoría, ordenamiento por precio/nombre y limpieza de filtros.
-- Hook personalizado `useProducts` (datos, carga, error y `refetch`) y `useProduct` para el detalle.
-- Modal de confirmación antes de eliminar.
-- Notificaciones Toast para altas, modificaciones, bajas y errores. También se usan en carrito,
-  reseñas y checkout.
+- **Express modularizado**: `/routes`, `/controllers`, `/middlewares`, `/models` y `/prisma`.
+- **Middlewares personalizados**: autenticación JWT, autorización por rol, validación, logger,
+  manejo centralizado de errores y 404.
+- **DTOs de validación con Zod** para creación y actualización de productos, categorías, reseñas,
+  pedidos, usuarios y autenticación.
+- **Prisma + SQLite** con migraciones aplicadas y semilla reproducible.
+- **CRUD completo de productos** y **segundo CRUD completo de categorías**.
+- **JWT** en login y registro, con protección de rutas privadas.
+- **Dos roles** (`admin` y `user`) con permisos distintos validados en el backend.
+- **Códigos HTTP correctos**: 200, 201, 204, 400, 401, 403, 404, 409 y 500.
+- **CORS configurado** por lista de orígenes permitidos.
 
-### Nivel avanzado
+### Integración frontend + backend
 
-- Autenticación con React Context (`AuthProvider` / `useAuth`).
-- Roles `admin` y `user` con funcionalidades diferenciadas.
-- Rutas protegidas: un usuario común que intenta entrar a `/admin` por URL es redirigido a una
-  página 403.
-- Persistencia de sesión en LocalStorage y limpieza al cerrar sesión.
+- Login y registro reales contra la API.
+- Token JWT persistido y enviado en cada petición autenticada.
+- Si el token vence o falta, el frontend redirige al login.
+- Si el rol no coincide, el frontend muestra la página 403 y el backend responde 403.
+- Los datos de catálogo, configuración, reseñas y pedidos provienen de la base de datos.
 
-### Ampliaciones adicionales
+### Mejoras opcionales incluidas
 
-- **Comentarios, likes y dislikes**: cada producto tiene reseñas con calificación de 1 a 5,
-  promedio, distribución de estrellas, comentario, votos positivos/negativos y borrado para el autor
-  o un administrador.
-- **Carrito con métodos de pago**: carrito persistente en LocalStorage, control de cantidades,
-  envío gratis desde `$300`, checkout protegido y pago simulado con tarjeta de crédito, débito,
-  transferencia o efectivo. Solo se guardan la marca y los últimos 4 dígitos de la tarjeta.
-- **Fotos reales**: los 18 productos usan fotografías remotas de Unsplash. Si una imagen no carga,
-  se muestra `/images/placeholder.svg` como respaldo.
-- **Base de datos ampliada**: `db.json` incluye `products` (18), `categories` (9), `users` (2),
-  `settings` (1), `reviews` (9) y `orders` (6), con campos ampliados en cada producto.
-- **Registro de cuentas**: formulario público en `/registro` con validación, control de correo
-  duplicado y alta del usuario en `db.json`. Al registrarse, la sesión se inicia automáticamente con
-  rol `user`.
-- **Perfil con historial y dashboard**: pedidos con estado, detalle de cada compra, total invertido,
-  ticket promedio, productos comprados, categoría favorita, consumo por categoría y reseñas propias.
-- **Modo claro/oscuro**: contexto de tema, persistencia en LocalStorage, detección de preferencia del
-  sistema y botón en la barra de navegación.
-- **Descripciones ampliadas**: descripción larga, puntos destacados y ficha técnica visible en el
-  detalle de cada producto.
+- **Nivel intermedio**: segundo módulo CRUD completo de categorías con interfaz de administración,
+  validaciones de backend con Zod y validaciones de frontend en tiempo real.
+- **Nivel avanzado**:
+  - Rutas protegidas por rol en frontend y backend, con vistas específicas para administradores.
+  - Sistema de notificaciones propio (Toasts).
+  - Loaders de carga reutilizables.
+  - Modales animados implementados con React Portals.
+  - Búsqueda en tiempo real, filtros por categoría y ordenamiento.
+  - Panel de administración con estadísticas de inventario y actualización de estados de pedidos.
 
 ---
 
-## Rutas
+## Rutas del frontend
 
 | Ruta | Acceso | Descripción |
 | --- | --- | --- |
@@ -119,50 +120,121 @@ persisten en LocalStorage.
 | `/productos` | Público | Catálogo con búsqueda, filtro y orden |
 | `/productos/:id` | Público | Detalle, ficha técnica y reseñas |
 | `/carrito` | Público | Carrito persistente con resumen de compra |
-| `/login` | Público | Inicio de sesión simulado |
+| `/login` | Público | Inicio de sesión real contra la API |
 | `/registro` | Público | Creación de una cuenta nueva |
 | `/checkout` | Autenticado | Datos de envío, pago simulado y confirmación |
-| `/perfil` | Autenticado | Historial, dashboard, reseñas y datos de cuenta |
-| `/perfil/pedidos/:id` | Autenticado | Detalle de un pedido propio (o cualquiera si es admin) |
-| `/admin` | Solo `admin` | Panel CRUD, estadísticas e inventario |
+| `/perfil` | Autenticado | Historial, resumen, reseñas y datos de cuenta |
+| `/perfil/pedidos/:id` | Autenticado | Detalle de un pedido propio o de cualquier pedido si es admin |
+| `/admin` | Solo `admin` | CRUD de productos, estadísticas e inventario |
+| `/admin/categorias` | Solo `admin` | Segundo CRUD completo de categorías |
 | `/acceso-denegado` | Público | Página 403 para roles sin permiso |
 | `*` | Público | Página 404 |
+
+## Endpoints de la API
+
+Todas las rutas tienen el prefijo `/api`.
+
+### Autenticación
+
+| Método | Ruta | Acceso | Descripción |
+| --- | --- | --- | --- |
+| POST | `/auth/register` | Público | Crea una cuenta con rol `user` y devuelve un JWT |
+| POST | `/auth/login` | Público | Valida credenciales y devuelve un JWT |
+| GET | `/auth/me` | Autenticado | Devuelve el usuario del token |
+
+### Productos
+
+| Método | Ruta | Acceso | Descripción |
+| --- | --- | --- | --- |
+| GET | `/products` | Público | Lista productos (admite `category`, `featured` y `search`) |
+| GET | `/products/:id` | Público | Obtiene un producto |
+| POST | `/products` | Admin | Crea un producto |
+| PUT / PATCH | `/products/:id` | Admin | Actualiza un producto |
+| DELETE | `/products/:id` | Admin | Elimina un producto |
+
+### Categorías
+
+| Método | Ruta | Acceso | Descripción |
+| --- | --- | --- | --- |
+| GET | `/categories` | Público | Lista categorías |
+| POST | `/categories` | Admin | Crea una categoría |
+| PUT / PATCH | `/categories/:id` | Admin | Actualiza una categoría |
+| DELETE | `/categories/:id` | Admin | Elimina una categoría sin productos asociados |
+
+### Reseñas
+
+| Método | Ruta | Acceso | Descripción |
+| --- | --- | --- | --- |
+| GET | `/reviews` | Público | Lista reseñas (filtro `?productId=`) |
+| GET | `/reviews/:id` | Público | Obtiene una reseña |
+| POST | `/reviews` | Autenticado | Publica una reseña |
+| POST | `/reviews/:id/vote` | Autenticado | Vota `like` o `dislike` |
+| PATCH | `/reviews/:id` | Autor o admin | Edita una reseña |
+| DELETE | `/reviews/:id` | Autor o admin | Elimina una reseña |
+
+### Pedidos
+
+| Método | Ruta | Acceso | Descripción |
+| --- | --- | --- | --- |
+| GET | `/orders` | Autenticado | El usuario ve sus pedidos; el admin ve todos |
+| GET | `/orders/:id` | Dueño o admin | Obtiene un pedido |
+| POST | `/orders` | Autenticado | Crea el pedido, calcula totales y descuenta stock en una transacción |
+| PATCH | `/orders/:id/status` | Admin | Actualiza el estado y repone stock si se cancela |
+
+### Configuración y usuarios
+
+| Método | Ruta | Acceso | Descripción |
+| --- | --- | --- | --- |
+| GET | `/settings` | Público | Envío, medios de pago, estados y provincias |
+| GET | `/users` | Admin | Lista usuarios sin contraseñas |
+| PATCH | `/users/:id/role` | Admin | Cambia el rol de un usuario |
+| GET | `/health` | Público | Estado del servicio |
+
+Los errores responden con un JSON como `{ "message": "..." }` y, en validaciones, incluyen
+`errors: [{ field, message }]`.
+
+## Ejemplos de uso con JWT
+
+```bash
+# Login
+TOKEN=$(curl -s -X POST http://localhost:3001/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@hardstore.com","password":"admin123"}' \
+  | node -pe "JSON.parse(require('fs').readFileSync(0,'utf8')).token")
+
+# Listado público
+curl http://localhost:3001/api/products
+
+# Crear un producto (solo admin)
+curl -X POST http://localhost:3001/api/products \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{"name":"Producto de prueba","description":"Descripción de prueba","price":10,"category":"Accesorios","stock":2,"image":"/images/placeholder.svg"}'
+
+# Actualizar y eliminar
+curl -X PATCH http://localhost:3001/api/products/19 \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{"stock":5}'
+curl -X DELETE http://localhost:3001/api/products/19 \
+  -H "Authorization: Bearer $TOKEN"
+```
 
 ## Prueba sugerida del flujo completo
 
 1. Iniciar sesión con `admin@hardstore.com` / `admin123`.
-2. En `/admin`, crear un producto con el formulario (datos básicos y ampliados). Verificar el Toast.
-3. Editar un producto desde el panel o desde su detalle (`Editar`).
-4. Eliminar un producto: se abre el modal de confirmación antes del `DELETE`.
-5. Recargar la página: los cambios siguen en `db.json`; la sesión sigue activa.
-6. Agregar productos al carrito desde el catálogo o el detalle y ajustar cantidades en `/carrito`.
-7. Ir a `/checkout`, completar dirección y elegir un método de pago. Confirmar y ver el pedido en
-   `/perfil/pedidos/:id`.
-8. En `/perfil`, revisar el historial, el dashboard y las reseñas. El stock de los productos se
-   descuenta al confirmar la compra.
-9. Desde el detalle de un producto, publicar una reseña, dar like/dislike a otras opiniones y
-   eliminar una reseña propia.
-10. Probar el botón de tema claro/oscuro en la navbar y recargar: la preferencia se conserva.
-11. Cerrar sesión e ingresar con `user@hardstore.com` / `user123`. Intentar abrir `/admin`
-    manualmente: la app muestra la página de acceso denegado.
-12. Cerrar sesión, entrar a `/registro`, crear una cuenta nueva y comprobar que la sesión se inicia
-    automáticamente y que el usuario quedó guardado en `db.json`.
-
-## Prueba sugerida del CRUD con la API
-
-```bash
-curl http://localhost:3001/products
-curl -X POST http://localhost:3001/products \
-  -H "Content-Type: application/json" \
-  -d '{"name":"Producto de prueba","description":"Descripción de prueba","price":10,"category":"Accesorios","stock":2,"image":"/images/placeholder.svg"}'
-curl -X PATCH http://localhost:3001/products/19 \
-  -H "Content-Type: application/json" \
-  -d '{"stock":5}'
-curl -X DELETE http://localhost:3001/products/19
-```
-
-Los recursos de categorías, usuarios, configuración, reseñas y pedidos también están disponibles en
-`/categories`, `/users`, `/settings`, `/reviews` y `/orders`.
+2. En `/admin`, crear un producto y verificar el Toast de confirmación.
+3. Editar y eliminar el producto; el modal de confirmación se renderiza con React Portals.
+4. En `/admin/categorias`, crear una categoría, editarla y eliminarla.
+5. Recargar la página: la sesión sigue activa por el JWT guardado en LocalStorage.
+6. Agregar productos al carrito, ajustar cantidades y confirmar una compra en `/checkout`.
+7. Verificar que el pedido aparezca en `/perfil` y que el stock se haya descontado.
+8. Publicar una reseña, votar opiniones y eliminar una reseña propia.
+9. Como administrador, abrir un pedido y actualizar su estado.
+10. Cerrar sesión e ingresar con `user@hardstore.com` / `user123`. Intentar abrir `/admin`: la app
+    muestra la página de acceso denegado y la API también rechaza la operación con 403.
+11. Cerrar sesión, entrar a `/registro`, crear una cuenta y comprobar que la sesión se inicia
+    automáticamente con rol `user`.
 
 ---
 
@@ -175,24 +247,45 @@ Los recursos de categorías, usuarios, configuración, reseñas y pedidos tambi�
 | Bootstrap 5.3 | Estilos, grilla responsive y modo oscuro |
 | Bootstrap Icons | Iconografía |
 | React Router DOM 7 | Navegación SPA |
-| JSON Server 0.17 | Backend provisional y persistencia en `db.json` |
+| Express 4 | API REST modularizada |
+| Prisma 6 | ORM, migraciones y acceso a datos |
+| SQLite | Base de datos local del proyecto |
+| JSON Web Token | Autenticación y sesión |
+| bcryptjs | Hash de contraseñas |
+| Zod | DTOs y validación de entrada |
+| CORS | Control de orígenes permitidos |
 | ESLint 10 | Calidad de código |
 
-> Requiere Node.js 20+ (recomendado Node 22).
+> Requiere Node.js 20 o superior.
 
 ## Estructura del proyecto
 
 ```text
 hardstore/
-├── db.json                     # Productos, categorías, usuarios, configuración, reseñas y pedidos
+├── db.json                       # Datos iniciales para la semilla de Prisma
 ├── docs/
-│   └── ACT4AV - TP2.pdf        # Consigna del trabajo
+│   └── ACT4AV - FINAL.pdf        # Consigna del trabajo
+├── prisma/
+│   ├── migrations/               # Migraciones aplicadas
+│   ├── schema.prisma             # Modelos User, Category, Product, Review, Order y Settings
+│   └── seed.js                   # Carga inicial desde db.json
 ├── public/
-│   ├── images/                 # Imágenes SVG de respaldo
+│   ├── images/                   # Imágenes SVG de respaldo
 │   └── favicon.svg
+├── server/
+│   ├── config/
+│   │   └── prisma.js             # Cliente Prisma
+│   ├── controllers/              # Lógica de auth, productos, categorías, reseñas, pedidos y usuarios
+│   ├── dtos/                     # Esquemas Zod de creación y actualización
+│   ├── middlewares/              # JWT, roles, validación, errores, 404 y logger
+│   ├── models/                   # Acceso a datos con Prisma
+│   ├── routes/                   # Routers modulares de Express
+│   ├── utils/                    # Serialización, tokens, slugs y errores HTTP
+│   ├── app.js                    # Configuración de Express y CORS
+│   └── index.js                  # Arranque del servidor
 ├── src/
 │   ├── components/
-│   │   ├── ConfirmModal.jsx
+│   │   ├── ConfirmModal.jsx      # Modal con createPortal
 │   │   ├── EmptyState.jsx
 │   │   ├── ErrorMessage.jsx
 │   │   ├── Footer.jsx
@@ -209,45 +302,34 @@ hardstore/
 │   │   ├── StarRating.jsx
 │   │   ├── ThemeToggle.jsx
 │   │   └── ToastItem.jsx
-│   ├── context/
-│   │   ├── AuthContext.jsx     # Provider de autenticación
-│   │   ├── auth-context.js     # Contexto + useAuth
-│   │   ├── CartContext.jsx     # Carrito persistente
-│   │   ├── cart-context.js     # Contexto + useCart
-│   │   ├── StoreContext.jsx    # Categorías y configuración desde la API
-│   │   ├── store-context.js    # Contexto + useStore
-│   │   ├── ThemeContext.jsx    # Tema claro/oscuro
-│   │   ├── theme-context.js    # Contexto + useTheme
-│   │   ├── ToastContext.jsx    # Provider de notificaciones
-│   │   └── toast-context.js    # Contexto + useToast
-│   ├── hooks/
-│   │   ├── useOrders.js        # useOrders + useOrder
-│   │   ├── useProducts.js      # useProducts + useProduct
-│   │   └── useReviews.js       # Reseñas y votos
+│   ├── context/                  # Auth, carrito, tienda, tema y notificaciones
+│   ├── hooks/                    # useProducts, useProduct, useOrders, useOrder y useReviews
 │   ├── pages/
-│   │   ├── AccessDenied.jsx    # 403
+│   │   ├── AccessDenied.jsx
 │   │   ├── Admin.jsx
+│   │   ├── AdminCategories.jsx  # Segundo CRUD completo
 │   │   ├── Cart.jsx
 │   │   ├── Checkout.jsx
 │   │   ├── Home.jsx
 │   │   ├── Login.jsx
-│   │   ├── NotFound.jsx        # 404
+│   │   ├── NotFound.jsx
 │   │   ├── OrderDetail.jsx
 │   │   ├── ProductDetail.jsx
 │   │   ├── Products.jsx
 │   │   ├── Profile.jsx
-│   │   └── Register.jsx        # Alta de cuenta nueva
+│   │   └── Register.jsx
 │   ├── services/
-│   │   └── api.js              # Cliente fetch de JSON Server
+│   │   └── api.js                # Cliente fetch con JWT y manejo de errores
 │   ├── utils/
-│   │   ├── cart.js             # Subtotal, envío y totales
-│   │   ├── constants.js        # Imagen de respaldo
-│   │   ├── format.js           # Moneda, fechas, iniciales y stock
-│   │   └── shop.js             # Marcas de tarjeta y métodos de pago
-│   ├── App.jsx                 # Providers y rutas
-│   ├── index.css               # Tema Bootstrap claro/oscuro
+│   │   ├── cart.js
+│   │   ├── constants.js
+│   │   ├── format.js
+│   │   └── shop.js
+│   ├── App.jsx
+│   ├── index.css
 │   └── main.jsx
 ├── .env.example
+├── eslint.config.js
 ├── index.html
 ├── package.json
 └── vite.config.js
@@ -258,58 +340,78 @@ hardstore/
 | Comando | Descripción |
 | --- | --- |
 | `npm run dev` | Inicia Vite en el puerto 5173 |
-| `npm run server` | Inicia JSON Server en el puerto 3001 |
+| `npm run server` | Inicia la API Express con recarga automática |
+| `npm run start` | Inicia la API Express sin recarga |
 | `npm run dev:full` | Inicia API y frontend juntos |
+| `npm run prisma:generate` | Genera el cliente de Prisma |
+| `npm run prisma:migrate` | Crea y aplica una migración en desarrollo |
+| `npm run prisma:deploy` | Aplica migraciones existentes |
+| `npm run db:seed` | Recarga los datos iniciales desde `db.json` |
+| `npm run db:setup` | Aplica migraciones y ejecuta la semilla |
 | `npm run build` | Genera la build de producción en `dist/` |
 | `npm run preview` | Previsualiza la build |
 | `npm run lint` | Ejecuta ESLint |
 
-## Configuración de la API
+## Variables de entorno
 
-Por defecto la app consume `http://localhost:3001`. Para cambiarlo, copiá `.env.example` a `.env`:
-
-```bash
-cp .env.example .env
-```
+Copiá `.env.example` a `.env` y ajustá los valores:
 
 ```env
-VITE_API_URL=http://localhost:3001
+DATABASE_URL="file:./dev.db"
+JWT_SECRET="cambiar-por-un-secreto-largo-y-seguro"
+JWT_EXPIRES_IN="7d"
+PORT=3001
+CORS_ORIGIN="http://localhost:5173,http://localhost:4173"
+VITE_API_URL="http://localhost:3001/api"
 ```
 
-El cliente HTTP está en `src/services/api.js` y contempla:
+- `DATABASE_URL`: ruta del archivo SQLite (relativa a `prisma/schema.prisma`).
+- `JWT_SECRET`: clave usada para firmar los tokens. **Cambiala en producción.**
+- `JWT_EXPIRES_IN`: vigencia del token.
+- `PORT`: puerto del backend.
+- `CORS_ORIGIN`: orígenes autorizados, separados por coma.
+- `VITE_API_URL`: URL base que consume el frontend.
 
-- Error de conexión con un mensaje que recuerda ejecutar `npm run server`.
-- Respuestas 404 (recurso inexistente).
-- Otros errores HTTP.
-- Endpoints para `products`, `categories`, `users`, `settings`, `reviews` y `orders`.
+## Base de datos y datos iniciales
 
-## Datos y pagos simulados
+La base local se crea en `prisma/dev.db` y no se versiona. El esquema incluye:
 
-- `products`: 18 productos con datos comerciales y técnicos.
-- `categories`: 9 categorías con nombre, ícono y texto descriptivo.
-- `users`: 2 usuarios simulados para iniciar sesión (`admin` y `user`). Las cuentas creadas desde
-  `/registro` se agregan a esta colección.
-- `settings`: configuración de envío, métodos de pago, marcas de tarjeta, estados de pedido y
-  provincias.
-- `reviews`: 9 reseñas iniciales con calificación, comentario y votos.
-- `orders`: 6 pedidos iniciales con distintos estados y medios de pago.
+- `User`: nombre, correo único, contraseña hasheada, rol y fecha de alta.
+- `Category`: nombre y slug únicos, ícono y descripción.
+- `Product`: datos comerciales, precio, existencias, categoría, imagen, destacados y ficha técnica.
+- `Review`: producto, autor, calificación, comentario y votos.
+- `Order`: comprador, ítems, totales, pago, estado y dirección de envío.
+- `Settings`: envío, medios de pago, marcas de tarjeta, estados de pedido y provincias.
+
+La semilla carga **18 productos**, **9 categorías**, **5 usuarios**, **9 reseñas**, **6 pedidos** y
+**1 configuración**. `db.json` se conserva como fuente editable de la semilla: después de modificarlo,
+ejecutá `npm run db:seed`.
+
+Para reiniciar la base desde cero:
+
+```bash
+npx prisma migrate reset
+```
+
+> Este comando elimina los datos actuales y vuelve a ejecutar la semilla.
+
+## Pagos y stock
+
 - El checkout simula la pasarela de pago y **no procesa dinero real**.
+- El backend valida las existencias, calcula subtotal, envío y total, y descuenta el stock dentro de
+  una transacción de Prisma.
+- Si se cancela un pedido desde el panel de administración, el stock se repone.
 - Nunca se persiste el número completo de tarjeta ni el CVV; solo se guarda una etiqueta como
   `Visa •••• 4242 · 3 cuotas`.
-- El stock se descuenta al confirmar una compra.
 
 ## Imágenes
 
-Las fotografías de los productos son URLs remotas de Unsplash, verificadas al momento de la
-entrega. La app necesita conexión a internet para mostrarlas; ante un error se usa
+Las fotografías de los productos son URLs remotas de Unsplash. Ante un error de carga se usa
 `/images/placeholder.svg`, por lo que el catálogo sigue siendo funcional sin conexión. El formulario
 de administración permite indicar otra ruta local (`/images/...`) o una URL externa.
 
-## Notas académicas
+## Entrega
 
-- Las restricciones de rol son **demostrativas del lado del cliente**; no representan seguridad real
-  de backend, tal como indica la consigna.
-- JSON Server persiste los datos en `db.json`. No se requiere base de datos real.
-- La autenticación y el pago son simulados con fines académicos.
-- Para entregar, comprimir el proyecto como `ACT4AV-APELLIDO-FINAL.zip` (sin `node_modules` ni
-  `dist`).
+Comprimir el proyecto como `ACT4AV-APELLIDO-FINAL.zip`, incluyendo el código fuente, `prisma/`,
+`db.json`, `README.md` y la carpeta `docs/`. Excluir `node_modules`, `dist` y el archivo `.env`
+(la configuración se replica desde `.env.example`).

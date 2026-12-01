@@ -1,107 +1,44 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AuthContext } from './auth-context'
-import { userApi } from '../services/api'
-
-const STORAGE_KEY = 'hardstore_session'
-
-function readStoredUser() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return null
-
-    const parsed = JSON.parse(raw)
-    if (!parsed?.id || !parsed?.role) {
-      return null
-    }
-
-    // Solo se persisten datos básicos del usuario, nunca la contraseña.
-    return {
-      id: parsed.id,
-      name: parsed.name,
-      email: parsed.email,
-      role: parsed.role,
-    }
-  } catch {
-    return null
-  }
-}
+import { authApi, clearSession, readSession, writeSession } from '../services/api'
 
 function AuthProvider({ children }) {
-  const [user, setUser] = useState(readStoredUser)
+  const [session, setSession] = useState(readSession)
+  const user = session.user
 
   const login = useCallback(async (email, password) => {
-    const normalizedEmail = email.trim().toLowerCase()
-
     try {
-      const matches = await userApi.getByEmail(normalizedEmail)
-      const found = Array.isArray(matches)
-        ? matches.find(
-            (candidate) =>
-              candidate.email.toLowerCase() === normalizedEmail && candidate.password === password,
-          )
-        : null
+      const data = await authApi.login({
+        email: email.trim().toLowerCase(),
+        password,
+      })
 
-      if (!found) {
-        return { ok: false, error: 'Correo electrónico o contraseña incorrectos.' }
-      }
+      const nextSession = { token: data.token, user: data.user }
+      writeSession(nextSession)
+      setSession(nextSession)
 
-      const sessionUser = {
-        id: found.id,
-        name: found.name,
-        email: found.email,
-        role: found.role,
-      }
-
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionUser))
-      setUser(sessionUser)
-
-      return { ok: true, user: sessionUser }
+      return { ok: true, user: data.user }
     } catch (requestError) {
       return {
         ok: false,
-        error: requestError.message || 'No se pudo conectar con el servidor de usuarios.',
+        error: requestError.message || 'No se pudo iniciar sesión.',
       }
     }
   }, [])
 
   const register = useCallback(async ({ name, email, password }) => {
-    const normalizedName = name.trim()
-    const normalizedEmail = email.trim().toLowerCase()
-
-    if (normalizedName.length < 3 || !normalizedEmail || password.length < 6) {
-      return { ok: false, error: 'Revisá los datos ingresados para crear la cuenta.' }
-    }
-
     try {
-      const existing = await userApi.getByEmail(normalizedEmail)
-      if (Array.isArray(existing) && existing.length > 0) {
-        return { ok: false, error: 'Ya existe una cuenta con ese correo electrónico.' }
-      }
-
-      const id =
-        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-          ? crypto.randomUUID()
-          : `u-${Date.now()}`
-
-      const created = await userApi.create({
-        id,
-        name: normalizedName,
-        email: normalizedEmail,
+      const data = await authApi.register({
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
         password,
-        role: 'user',
       })
 
-      const sessionUser = {
-        id: created.id,
-        name: created.name,
-        email: created.email,
-        role: created.role,
-      }
+      const nextSession = { token: data.token, user: data.user }
+      writeSession(nextSession)
+      setSession(nextSession)
 
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(sessionUser))
-      setUser(sessionUser)
-
-      return { ok: true, user: sessionUser }
+      return { ok: true, user: data.user }
     } catch (requestError) {
       return {
         ok: false,
@@ -111,20 +48,31 @@ function AuthProvider({ children }) {
   }, [])
 
   const logout = useCallback(() => {
-    localStorage.removeItem(STORAGE_KEY)
-    setUser(null)
+    clearSession()
+    setSession({ token: null, user: null })
   }, [])
+
+  useEffect(() => {
+    const handleUnauthorized = () => logout()
+
+    window.addEventListener('hardstore:unauthorized', handleUnauthorized)
+
+    return () => {
+      window.removeEventListener('hardstore:unauthorized', handleUnauthorized)
+    }
+  }, [logout])
 
   const value = useMemo(
     () => ({
       user,
+      token: session.token,
       isAuthenticated: Boolean(user),
       isAdmin: user?.role === 'admin',
       login,
       register,
       logout,
     }),
-    [user, login, register, logout],
+    [user, session.token, login, register, logout],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

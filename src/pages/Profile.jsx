@@ -71,7 +71,7 @@ function Profile() {
     <>
       <section className="page-hero profile-hero">
         <div className="container py-5">
-          <nav aria-label="breadcrumb">
+          <nav aria-label="Ruta de navegación">
             <ol className="breadcrumb">
               <li className="breadcrumb-item">
                 <Link to="/">Inicio</Link>
@@ -140,7 +140,7 @@ function Profile() {
             <div className="profile-stat">
               <span className="profile-stat-icon"><i className="bi bi-chat-square-heart" aria-hidden="true" /></span>
               <div>
-                <span className="profile-stat-label">Opiniones y likes</span>
+                <span className="profile-stat-label">Opiniones y votos</span>
                 <strong>{loading ? '—' : `${myReviews.length} · ${stats.receivedLikes}`}</strong>
               </div>
             </div>
@@ -283,7 +283,7 @@ function Profile() {
           <div className="col-xl-4">
             <aside className="card border-0 shadow-sm mb-4">
               <div className="card-body p-4">
-                <span className="section-kicker">Dashboard</span>
+                <span className="section-kicker">Resumen</span>
                 <h2 className="h5 mt-1 mb-3">Tu actividad</h2>
 
                 <div className="dashboard-highlight">

@@ -19,7 +19,9 @@ function AccessDenied() {
             {user && (
               <>
                 {' '}Tu sesión actual es de <strong>{user.name}</strong> con rol{' '}
-                <span className="badge text-bg-secondary">{user.role}</span>.
+                <span className="badge text-bg-secondary">
+                  {user.role === 'admin' ? 'Administrador' : 'Cliente'}
+                </span>.
               </>
             )}
             {' '}Podés seguir consultando el catálogo público.

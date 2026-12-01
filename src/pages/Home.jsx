@@ -77,7 +77,7 @@ function Home() {
               <div className="d-flex flex-wrap gap-4 mt-4 small text-white-50">
                 <span>
                   <i className="bi bi-check-circle-fill text-brand me-1" aria-hidden="true" />
-                  Stock actualizado
+                  Inventario actualizado
                 </span>
                 <span>
                   <i className="bi bi-check-circle-fill text-brand me-1" aria-hidden="true" />
@@ -190,7 +190,7 @@ function Home() {
               <p className="text-secondary mb-0">
                 {loading
                   ? 'Cargando productos y precios actualizados...'
-                  : `${products.length} productos disponibles con stock y precios actualizados.`}
+                  : `${products.length} productos disponibles con existencias y precios actualizados.`}
               </p>
             </div>
           </div>

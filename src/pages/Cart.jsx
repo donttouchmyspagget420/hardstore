@@ -44,7 +44,7 @@ function Cart() {
     <>
       <section className="page-hero">
         <div className="container py-5">
-          <nav aria-label="breadcrumb">
+          <nav aria-label="Ruta de navegación">
             <ol className="breadcrumb">
               <li className="breadcrumb-item">
                 <Link to="/">Inicio</Link>

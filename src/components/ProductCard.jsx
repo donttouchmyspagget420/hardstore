@@ -24,11 +24,11 @@ function ProductCard({ product, showAdminActions = false, onEdit, onDelete }) {
     }
 
     if (result.reason === 'out-of-stock') {
-      showToast('Este producto no tiene stock disponible.', 'danger', 'Sin stock')
+      showToast('Este producto no tiene existencias disponibles.', 'danger', 'Agotado')
       return
     }
 
-    showToast('Ya tenés todas las unidades disponibles en tu carrito.', 'warning', 'Stock máximo')
+    showToast('Ya tenés todas las unidades disponibles en tu carrito.', 'warning', 'Máximo disponible')
   }
 
   return (
@@ -77,7 +77,7 @@ function ProductCard({ product, showAdminActions = false, onEdit, onDelete }) {
             onClick={handleAddToCart}
             disabled={isOutOfStock}
             aria-label={`Agregar ${product.name} al carrito`}
-            title={isOutOfStock ? 'Sin stock' : 'Agregar al carrito'}
+            title={isOutOfStock ? 'Agotado' : 'Agregar al carrito'}
           >
             <i className="bi bi-cart-plus" aria-hidden="true" />
           </button>

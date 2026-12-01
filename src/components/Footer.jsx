@@ -81,7 +81,7 @@ function Footer() {
 
         <div className="d-flex flex-column flex-md-row justify-content-between gap-2 small text-white-50">
           <span>© {CURRENT_YEAR} HardStore. Todos los derechos reservados.</span>
-          <span>TP Final · React + Vite + JSON Server</span>
+          <span>TP Final · React + Express + Prisma</span>
         </div>
       </div>
     </footer>

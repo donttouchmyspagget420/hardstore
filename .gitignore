@@ -12,6 +12,15 @@ dist
 dist-ssr
 *.local
 
+# Base de datos local de Prisma
+prisma/dev.db
+prisma/dev.db-journal
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

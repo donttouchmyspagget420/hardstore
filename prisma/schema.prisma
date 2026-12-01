@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("user")
+  createdAt DateTime @default(now())
+
+  reviews Review[]
+  orders  Order[]
+}
+
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  slug      String    @unique
+  icon      String    @default("bi-grid")
+  text      String    @default("")
+  createdAt DateTime  @default(now())
+  products  Product[]
+}
+
+model Product {
+  id              Int      @id @default(autoincrement())
+  name            String
+  brand           String   @default("")
+  sku             String?  @unique
+  description     String
+  longDescription String   @default("")
+  price           Float
+  categoryId      Int
+  stock           Int      @default(0)
+  image           String
+  featured        Boolean  @default(false)
+  warranty        String   @default("12 meses")
+  highlights      String   @default("[]")
+  specs           String   @default("{}")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  reviews  Review[]
+
+  @@index([categoryId])
+}
+
+model Review {
+  id          Int      @id @default(autoincrement())
+  productId   Int
+  productName String
+  userId      String
+  userName    String
+  rating      Int
+  comment     String
+  likes       Int      @default(0)
+  dislikes    Int      @default(0)
+  likedBy     String   @default("[]")
+  dislikedBy  String   @default("[]")
+  createdAt   DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([userId])
+}
+
+model Order {
+  id              Int      @id @default(autoincrement())
+  userId          String
+  userName        String
+  userEmail       String
+  items           String   @default("[]")
+  subtotal        Float
+  shipping        Float
+  total           Float
+  paymentMethod   String
+  paymentDetail   String   @default("")
+  paymentStatus   String   @default("")
+  status          String   @default("Confirmado")
+  shippingAddress String   @default("{}")
+  createdAt       DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+}
+
+model Settings {
+  id              Int    @id @default(1)
+  shipping        String @default("{}")
+  paymentMethods  String @default("[]")
+  cardBrands      String @default("[]")
+  orderStatusFlow String @default("[]")
+  orderStatuses   String @default("{}")
+  provinces       String @default("[]")
+}

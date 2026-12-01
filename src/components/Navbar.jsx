@@ -106,7 +106,7 @@ function Navbar() {
                   </span>
                   <span className="d-none d-xl-inline">{user.name.split(' ')[0]}</span>
                   <span className={`d-none d-xxl-inline navbar-role ${isAdmin ? 'is-admin' : ''}`}>
-                    {isAdmin ? 'Admin' : 'Usuario'}
+                    {isAdmin ? 'Administrador' : 'Usuario'}
                   </span>
                 </Link>
                 <button type="button" className="btn btn-outline-light btn-sm" onClick={handleLogout}>

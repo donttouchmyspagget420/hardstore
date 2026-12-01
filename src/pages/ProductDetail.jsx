@@ -89,21 +89,21 @@ function ProductDetailView({ id }) {
     }
 
     if (result.reason === 'out-of-stock') {
-      showToast('Este producto no tiene stock disponible.', 'danger', 'Sin stock')
+      showToast('Este producto no tiene existencias disponibles.', 'danger', 'Agotado')
       return
     }
 
     showToast(
       `Ya tenés ${result.quantity} unidades en el carrito, el máximo disponible.`,
       'warning',
-      'Stock máximo',
+      'Máximo disponible',
     )
   }
 
   return (
     <>
       <div className="container py-4 py-lg-5">
-        <nav aria-label="breadcrumb" className="mb-4">
+        <nav aria-label="Ruta de navegación" className="mb-4">
           <ol className="breadcrumb">
             <li className="breadcrumb-item">
               <Link to="/">Inicio</Link>
@@ -170,7 +170,7 @@ function ProductDetailView({ id }) {
                 <strong>{product.brand || 'HardStore'}</strong>
               </div>
               <div className="col-6">
-                <span className="detail-meta-label">Stock disponible</span>
+                <span className="detail-meta-label">Disponibilidad</span>
                 <strong>{stockNumber} unidades</strong>
               </div>
               <div className="col-6">
@@ -204,7 +204,7 @@ function ProductDetailView({ id }) {
                   disabled={isOutOfStock}
                 >
                   <i className="bi bi-cart-plus me-2" aria-hidden="true" />
-                  {isOutOfStock ? 'Sin stock' : 'Agregar al carrito'}
+                  {isOutOfStock ? 'Agotado' : 'Agregar al carrito'}
                 </button>
                 <Link className="btn btn-outline-dark btn-lg" to="/carrito">
                   <i className="bi bi-bag me-2" aria-hidden="true" />

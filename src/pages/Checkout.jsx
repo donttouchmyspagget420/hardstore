@@ -4,7 +4,7 @@ import { useAuth } from '../context/auth-context'
 import { useCart } from '../context/cart-context'
 import { useStore } from '../context/store-context'
 import { useToast } from '../context/toast-context'
-import { orderApi, productApi } from '../services/api'
+import { orderApi } from '../services/api'
 import { detectCardBrand, getPaymentMethod } from '../utils/shop'
 import { DEFAULT_IMAGE } from '../utils/constants'
 import { formatCurrency } from '../utils/format'
@@ -123,7 +123,7 @@ function Checkout() {
     return (
       <div className="container py-5">
         <ErrorMessage
-          message="No hay métodos de pago configurados. Configurá el recurso settings en db.json."
+          message="No hay métodos de pago configurados. Revisá la configuración de la tienda en la base de datos."
           onRetry={refetchSettings}
         />
       </div>
@@ -137,7 +137,7 @@ function Checkout() {
           <div className="col-lg-8">
             <EmptyState
               title="No hay productos para pagar"
-              message="Tu carrito está vacío. Agregá productos antes de iniciar el checkout."
+              message="Tu carrito está vacío. Agregá productos antes de iniciar el pago."
               action={
                 <Link className="btn btn-brand" to="/productos">
                   <i className="bi bi-grid me-1" aria-hidden="true" />
@@ -216,26 +216,16 @@ function Checkout() {
         paymentStatus = 'Pendiente de pago'
       }
 
-      const order = {
-        userId: user.id,
-        userName: user.name,
-        userEmail: user.email,
+      // El backend valida existencias, calcula totales y descuenta el stock
+      // dentro de una transacción de Prisma.
+      const created = await orderApi.create({
         items: items.map((item) => ({
-          productId: item.productId,
-          name: item.name,
-          category: item.category,
-          price: item.price,
+          productId: Number(item.productId),
           quantity: item.quantity,
-          image: item.image,
         })),
-        subtotal,
-        shipping,
-        total,
         paymentMethod: method.label,
         paymentDetail,
         paymentStatus,
-        status: 'Confirmado',
-        createdAt: new Date().toISOString(),
         shippingAddress: {
           fullName: address.fullName.trim(),
           address: address.address.trim(),
@@ -244,22 +234,7 @@ function Checkout() {
           postalCode: address.postalCode.trim(),
           phone: address.phone.trim(),
         },
-      }
-
-      const created = await orderApi.create(order)
-
-      // Descontamos el stock de cada producto como mejor esfuerzo.
-      await Promise.all(
-        items.map(async (item) => {
-          try {
-            const fresh = await productApi.getById(item.productId)
-            const nextStock = Math.max(0, Number(fresh.stock) - item.quantity)
-            await productApi.update(item.productId, { stock: nextStock })
-          } catch {
-            return null
-          }
-        }),
-      )
+      })
 
       clearCart()
       showToast('Tu pedido se confirmó correctamente.', 'success', 'Compra realizada')
@@ -276,7 +251,7 @@ function Checkout() {
     <>
       <section className="page-hero">
         <div className="container py-5">
-          <nav aria-label="breadcrumb">
+          <nav aria-label="Ruta de navegación">
             <ol className="breadcrumb">
               <li className="breadcrumb-item">
                 <Link to="/">Inicio</Link>
@@ -285,7 +260,7 @@ function Checkout() {
                 <Link to="/carrito">Carrito</Link>
               </li>
               <li className="breadcrumb-item active" aria-current="page">
-                Checkout
+                Pago
               </li>
             </ol>
           </nav>

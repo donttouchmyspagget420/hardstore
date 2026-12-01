@@ -2,22 +2,38 @@
   "name": "hardstore",
   "private": true,
   "version": "1.0.0",
-  "description": "Gestor de Productos - TP Final React + Vite + JSON Server",
+  "description": "HardStore - E-commerce full stack con React, Vite, Express, Prisma y JWT",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "server": "json-server --watch db.json --port 3001",
+    "server": "nodemon --watch server server/index.js",
+    "start": "node server/index.js",
     "dev:full": "concurrently -n API,WEB -c yellow,cyan \"npm run server\" \"npm run dev\"",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "prisma:deploy": "prisma migrate deploy",
+    "db:seed": "prisma generate && prisma db seed",
+    "db:setup": "prisma generate && prisma migrate deploy && prisma db seed",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
   "dependencies": {
+    "@prisma/client": "6.19.3",
+    "bcryptjs": "^3.0.3",
     "bootstrap": "^5.3.8",
     "bootstrap-icons": "^1.13.2",
+    "cors": "^2.8.6",
+    "dotenv": "^16.4.7",
+    "express": "^4.22.3",
+    "jsonwebtoken": "^9.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.5"
+    "react-router-dom": "^7.18.5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -29,7 +45,13 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",
     "globals": "^17.13.0",
-    "json-server": "^0.17.4",
+    "nodemon": "^3.1.10",
+    "prisma": "6.19.3",
     "vite": "^8.3.5"
+  },
+  "allowScripts": {
+    "@prisma/client@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "prisma@6.19.3": true
   }
 }

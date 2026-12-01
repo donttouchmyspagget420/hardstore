@@ -51,10 +51,10 @@ export function getInitials(name = '') {
 export function getStockState(stock) {
   const amount = Number(stock) || 0
   if (amount === 0) {
-    return { label: 'Sin stock', badge: 'text-bg-danger', tone: 'danger' }
+    return { label: 'Agotado', badge: 'text-bg-danger', tone: 'danger' }
   }
   if (amount <= 5) {
     return { label: `Últimas ${amount} unidades`, badge: 'text-bg-warning', tone: 'warning' }
   }
-  return { label: 'En stock', badge: 'text-bg-success', tone: 'success' }
+  return { label: 'Disponible', badge: 'text-bg-success', tone: 'success' }
 }

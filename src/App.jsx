@@ -14,6 +14,7 @@ import Checkout from './pages/Checkout'
 import Profile from './pages/Profile'
 import OrderDetail from './pages/OrderDetail'
 import Admin from './pages/Admin'
+import AdminCategories from './pages/AdminCategories'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import AccessDenied from './pages/AccessDenied'
@@ -42,6 +43,7 @@ function App() {
                     </Route>
                     <Route element={<ProtectedRoute role="admin" />}>
                       <Route path="admin" element={<Admin />} />
+                      <Route path="admin/categorias" element={<AdminCategories />} />
                     </Route>
                     <Route path="acceso-denegado" element={<AccessDenied />} />
                     <Route path="*" element={<NotFound />} />

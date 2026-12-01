@@ -1,7 +1,10 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useOrder } from '../hooks/useOrders'
 import { useAuth } from '../context/auth-context'
 import { useStore } from '../context/store-context'
+import { useToast } from '../context/toast-context'
+import { orderApi } from '../services/api'
 import { DEFAULT_IMAGE } from '../utils/constants'
 import { formatCurrency, formatDateTime } from '../utils/format'
 import Loader from '../components/Loader'
@@ -12,6 +15,9 @@ function OrderDetailView({ id }) {
   const { order, loading, error, refetch } = useOrder(id)
   const { user, isAdmin } = useAuth()
   const { settings } = useStore()
+  const { showToast } = useToast()
+  const [selectedStatus, setSelectedStatus] = useState('')
+  const [updatingStatus, setUpdatingStatus] = useState(false)
   const orderStatuses = settings?.orderStatuses || {}
   const orderStatusFlow = settings?.orderStatusFlow || []
 
@@ -66,12 +72,31 @@ function OrderDetailView({ id }) {
   const statusConfig = orderStatuses[order.status]
   const statusIndex = orderStatusFlow.indexOf(order.status)
   const isCancelled = order.status === 'Cancelado'
+  const availableStatuses = Object.keys(orderStatuses)
+  const nextStatus = selectedStatus || order.status
+
+  const handleStatusUpdate = async (event) => {
+    event.preventDefault()
+    if (!nextStatus || nextStatus === order.status || updatingStatus) return
+
+    setUpdatingStatus(true)
+    try {
+      await orderApi.updateStatus(order.id, nextStatus)
+      showToast(`El pedido pasó a "${nextStatus}".`, 'success', 'Estado actualizado')
+      setSelectedStatus('')
+      refetch()
+    } catch (updateError) {
+      showToast(updateError.message, 'danger', 'No se pudo actualizar el estado')
+    } finally {
+      setUpdatingStatus(false)
+    }
+  }
 
   return (
     <>
       <section className="page-hero">
         <div className="container py-5">
-          <nav aria-label="breadcrumb">
+          <nav aria-label="Ruta de navegación">
             <ol className="breadcrumb">
               <li className="breadcrumb-item">
                 <Link to="/">Inicio</Link>
@@ -149,6 +174,43 @@ function OrderDetailView({ id }) {
                       )
                     })}
                   </ol>
+                )}
+
+                {isAdmin && availableStatuses.length > 0 && (
+                  <form
+                    className="d-flex flex-wrap align-items-center gap-2 mt-4 pt-3 border-top"
+                    onSubmit={handleStatusUpdate}
+                  >
+                    <label className="form-label mb-0 small fw-semibold" htmlFor="order-status">
+                      Actualizar estado
+                    </label>
+                    <select
+                      id="order-status"
+                      className="form-select form-select-sm w-auto"
+                      value={nextStatus}
+                      onChange={(event) => setSelectedStatus(event.target.value)}
+                      disabled={updatingStatus}
+                    >
+                      {availableStatuses.map((status) => (
+                        <option key={status} value={status}>
+                          {status}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="submit"
+                      className="btn btn-sm btn-brand"
+                      disabled={updatingStatus || nextStatus === order.status}
+                    >
+                      {updatingStatus && (
+                        <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />
+                      )}
+                      Guardar estado
+                    </button>
+                    <span className="small text-secondary">
+                      Solo visible para administradores.
+                    </span>
+                  </form>
                 )}
               </div>
             </section>

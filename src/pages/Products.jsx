@@ -61,7 +61,7 @@ function Products() {
     <>
       <section className="page-hero">
         <div className="container py-5">
-          <nav aria-label="breadcrumb">
+          <nav aria-label="Ruta de navegación">
             <ol className="breadcrumb">
               <li className="breadcrumb-item">
                 <Link to="/">Inicio</Link>
@@ -132,7 +132,7 @@ function Products() {
           </div>
         </div>
 
-        {loading && <Loader label="Consultando productos en JSON Server..." />}
+        {loading && <Loader label="Consultando productos en la API..." />}
         {error && <ErrorMessage message={error} onRetry={refetch} />}
 
         {!loading && !error && (

@@ -91,7 +91,7 @@ function validate(values) {
 
   const stock = Number(values.stock)
   if (values.stock === '' || !Number.isInteger(stock) || stock < 0) {
-    errors.stock = 'El stock debe ser un número entero mayor o igual a 0.'
+    errors.stock = 'Las existencias deben ser un número entero mayor o igual a 0.'
   }
 
   if (!values.image.trim()) {
@@ -227,7 +227,7 @@ function ProductForm({
           </div>
           <div className="col-sm-6">
             <label className="form-label" htmlFor={`${formId}-stock`}>
-              Stock <span className="text-danger">*</span>
+              Existencias <span className="text-danger">*</span>
             </label>
             <input
               id={`${formId}-stock`}

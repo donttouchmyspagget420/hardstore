@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 
 function ConfirmModal({
   show,
@@ -29,7 +30,7 @@ function ConfirmModal({
 
   if (!show) return null
 
-  return (
+  return createPortal(
     <>
       <div
         className="modal fade show d-block"
@@ -72,7 +73,8 @@ function ConfirmModal({
         </div>
       </div>
       <div className="modal-backdrop fade show" />
-    </>
+    </>,
+    document.body,
   )
 }
 
