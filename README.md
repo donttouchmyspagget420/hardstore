@@ -27,6 +27,7 @@ npm run dev:full
 - Health check: <http://localhost:3001/api/health>
 
 `npm run db:setup` aplica las migraciones de Prisma y carga los datos iniciales de `db.json`.
+La suite de tests es independiente y se ejecuta con `npm test`.
 
 Si el gestor de paquetes bloquea los scripts de instalación de Prisma, aprobalos y regenerá el
 cliente:
@@ -238,6 +239,31 @@ curl -X DELETE http://localhost:3001/api/products/19 \
 
 ---
 
+## Tests unitarios
+
+El proyecto incluye una suite de tests con **Vitest** y **Testing Library** que no necesita la API
+ni la base de datos en ejecución.
+
+```bash
+npm test              # ejecuta la suite una vez
+npm run test:watch    # modo interactivo
+npm run test:coverage # reporte de cobertura en coverage/
+```
+
+**12 archivos y 108 tests** cubren:
+
+- **Backend**: `slugify`, `parseId`, `HttpError`, serializadores y manejo de JSON, firma y
+  expiración de JWT, `validate` con DTOs de Zod, `authenticate` (con Prisma mockeado),
+  `authorize`, `errorHandler` (incluidos los códigos de Prisma), `notFound` y `requestLogger`.
+- **Frontend**: formato de moneda, números y fechas, iniciales y estado de stock, cálculos de
+  carrito y envío, detección de marca de tarjeta, componentes `StarRating`, `QuantityControl`,
+  `ErrorMessage`, `Loader` y `ConfirmModal` (incluido su montaje con React Portals), y los custom
+  hooks `useProducts`, `useProduct`, `useReviews`, `useOrders` y `useOrder` con la API mockeada.
+
+La cobertura actual es de **99 % de las sentencias** en las capas incluidas en `vitest.config.js`.
+
+---
+
 ## Tecnologías
 
 | Paquete | Uso |
@@ -254,6 +280,9 @@ curl -X DELETE http://localhost:3001/api/products/19 \
 | bcryptjs | Hash de contraseñas |
 | Zod | DTOs y validación de entrada |
 | CORS | Control de orígenes permitidos |
+| Vitest 5 | Tests unitarios y cobertura |
+| Testing Library | Renderizado y consultas de componentes y hooks |
+| jsdom | Entorno DOM para los tests del frontend |
 | ESLint 10 | Calidad de código |
 
 > Requiere Node.js 20 o superior.
@@ -328,11 +357,15 @@ hardstore/
 │   ├── App.jsx
 │   ├── index.css
 │   └── main.jsx
+├── tests/
+│   ├── backend/                  # Utilidades, DTOs, middlewares y JWT
+│   └── frontend/                 # Utilidades, componentes y custom hooks
 ├── .env.example
 ├── eslint.config.js
 ├── index.html
 ├── package.json
-└── vite.config.js
+├── vite.config.js
+└── vitest.config.js
 ```
 
 ## Scripts disponibles
@@ -349,6 +382,9 @@ hardstore/
 | `npm run db:seed` | Recarga los datos iniciales desde `db.json` |
 | `npm run db:setup` | Aplica migraciones y ejecuta la semilla |
 | `npm run build` | Genera la build de producción en `dist/` |
+| `npm test` | Ejecuta los tests unitarios con Vitest |
+| `npm run test:watch` | Ejecuta Vitest en modo interactivo |
+| `npm run test:coverage` | Genera el reporte de cobertura |
 | `npm run preview` | Previsualiza la build |
 | `npm run lint` | Ejecuta ESLint |
 
