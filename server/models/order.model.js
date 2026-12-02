@@ -20,7 +20,7 @@ export const orderModel = {
     return tx.order.update({ where: { id }, data })
   },
 
-  remove(id) {
-    return prisma.order.delete({ where: { id } })
+  remove(id, tx = prisma) {
+    return tx.order.delete({ where: { id } })
   },
 }

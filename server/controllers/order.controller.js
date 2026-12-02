@@ -174,3 +174,33 @@ export async function updateOrderStatus(req, res, next) {
     next(error)
   }
 }
+
+export async function deleteOrder(req, res, next) {
+  try {
+    const id = parseId(req.params.id)
+    const order = await orderModel.findById(id)
+
+    if (!order) {
+      throw new HttpError(404, 'El pedido que querés eliminar no existe.')
+    }
+
+    const items = parseJson(order.items, [])
+
+    await prisma.$transaction(async (tx) => {
+      if (order.status !== 'Cancelado') {
+        for (const item of items) {
+          await tx.product.updateMany({
+            where: { id: item.productId },
+            data: { stock: { increment: Number(item.quantity) || 0 } },
+          })
+        }
+      }
+
+      return orderModel.remove(id, tx)
+    })
+
+    res.status(204).send()
+  } catch (error) {
+    next(error)
+  }
+}

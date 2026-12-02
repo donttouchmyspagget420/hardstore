@@ -48,7 +48,7 @@ npm run dev      # Vite en http://localhost:5173
 
 | Rol | Correo | Contraseña | Permisos |
 | --- | --- | --- | --- |
-| Administrador | `admin@hardstore.com` | `admin123` | Comprar, opinar, ver su perfil, gestionar productos y categorías, y actualizar estados de pedidos |
+| Administrador | `admin@hardstore.com` | `admin123` | Comprar, opinar, ver su perfil y administrar productos, categorías, pedidos, opiniones, usuarios y configuración |
 | Usuario | `user@hardstore.com` | `user123` | Comprar, opinar, consultar su historial y sus pedidos |
 | Visitante | — | — | Catálogo, detalle, carrito, login y registro |
 
@@ -67,7 +67,8 @@ reseñas (`u-maria`, `u-javier` y `u-sofia`).
   `QuantityControl`, `StarRating`, `ReviewsSection`, `OrderStatusBadge` y `ThemeToggle`.
 - **Estado con Hooks**: `useState`, `useEffect`, `useMemo`, `useCallback`, `useRef`,
   `useDeferredValue` y `useId`.
-- **Custom Hooks propios**: `useProducts`, `useProduct`, `useOrders`, `useOrder` y `useReviews`.
+- **Custom Hooks propios**: `useProducts`, `useProduct`, `useOrders`, `useOrder`, `useReviews` y
+  `useUsers`.
 - **React Context** para estado global: autenticación, carrito, configuración de la tienda, tema y
   notificaciones.
 - **Formularios con validaciones**: login, registro, producto, categoría, reseña, checkout y
@@ -110,6 +111,8 @@ reseñas (`u-maria`, `u-javier` y `u-sofia`).
   - Modales animados implementados con React Portals.
   - Búsqueda en tiempo real, filtros por categoría y ordenamiento.
   - Panel de administración con estadísticas de inventario y actualización de estados de pedidos.
+  - Tablas de administración para todas las entidades de la base: productos, categorías, pedidos,
+    opiniones, usuarios y configuración.
 
 ---
 
@@ -128,6 +131,10 @@ reseñas (`u-maria`, `u-javier` y `u-sofia`).
 | `/perfil/pedidos/:id` | Autenticado | Detalle de un pedido propio o de cualquier pedido si es admin |
 | `/admin` | Solo `admin` | CRUD de productos, estadísticas e inventario |
 | `/admin/categorias` | Solo `admin` | Segundo CRUD completo de categorías |
+| `/admin/pedidos` | Solo `admin` | Tabla de todos los pedidos, cambio de estado y eliminación |
+| `/admin/opiniones` | Solo `admin` | Moderación de reseñas: edición y eliminación |
+| `/admin/usuarios` | Solo `admin` | CRUD de usuarios y cambio de rol |
+| `/admin/configuracion` | Solo `admin` | Edición de la tabla de configuración de la tienda |
 | `/acceso-denegado` | Público | Página 403 para roles sin permiso |
 | `*` | Público | Página 404 |
 
@@ -181,14 +188,19 @@ Todas las rutas tienen el prefijo `/api`.
 | GET | `/orders/:id` | Dueño o admin | Obtiene un pedido |
 | POST | `/orders` | Autenticado | Crea el pedido, calcula totales y descuenta stock en una transacción |
 | PATCH | `/orders/:id/status` | Admin | Actualiza el estado y repone stock si se cancela |
+| DELETE | `/orders/:id` | Admin | Elimina un pedido y repone stock si no estaba cancelado |
 
 ### Configuración y usuarios
 
 | Método | Ruta | Acceso | Descripción |
 | --- | --- | --- | --- |
 | GET | `/settings` | Público | Envío, medios de pago, estados y provincias |
+| PUT / PATCH | `/settings` | Admin | Actualiza la configuración de la tienda |
 | GET | `/users` | Admin | Lista usuarios sin contraseñas |
+| POST | `/users` | Admin | Crea una cuenta con rol `admin` o `user` |
+| PATCH | `/users/:id` | Admin | Actualiza nombre, correo, contraseña o rol |
 | PATCH | `/users/:id/role` | Admin | Cambia el rol de un usuario |
+| DELETE | `/users/:id` | Admin | Elimina usuarios sin pedidos y nunca al último admin |
 | GET | `/health` | Público | Estado del servicio |
 
 Los errores responden con un JSON como `{ "message": "..." }` y, en validaciones, incluyen
@@ -250,11 +262,14 @@ npm run test:watch    # modo interactivo
 npm run test:coverage # reporte de cobertura en coverage/
 ```
 
-**12 archivos y 108 tests** cubren:
+**14 archivos y 192 tests** cubren:
 
 - **Backend**: `slugify`, `parseId`, `HttpError`, serializadores y manejo de JSON, firma y
   expiración de JWT, `validate` con DTOs de Zod, `authenticate` (con Prisma mockeado),
-  `authorize`, `errorHandler` (incluidos los códigos de Prisma), `notFound` y `requestLogger`.
+  `authorize`, `errorHandler` (incluidos los códigos de Prisma), `notFound`, `requestLogger` y
+  tests de endpoints con un servidor Express real y Prisma mockeado: autenticación, productos,
+  categorías, reseñas, pedidos, usuarios y configuración, incluyendo permisos por rol, validaciones
+  y códigos 200, 201, 204, 400, 401, 403, 404 y 409.
 - **Frontend**: formato de moneda, números y fechas, iniciales y estado de stock, cálculos de
   carrito y envío, detección de marca de tarjeta, componentes `StarRating`, `QuantityControl`,
   `ErrorMessage`, `Loader` y `ConfirmModal` (incluido su montaje con React Portals), y los custom

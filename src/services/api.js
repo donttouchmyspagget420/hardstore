@@ -109,12 +109,17 @@ export const categoryApi = {
 
 export const userApi = {
   getAll: () => request('/users'),
+  create: (user) => request('/users', { method: 'POST', body: user }),
+  update: (id, user) =>
+    request(`/users/${encodeURIComponent(id)}`, { method: 'PATCH', body: user }),
   updateRole: (id, role) =>
     request(`/users/${encodeURIComponent(id)}/role`, { method: 'PATCH', body: { role } }),
+  remove: (id) => request(`/users/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 }
 
 export const settingsApi = {
   get: () => request('/settings'),
+  update: (settings) => request('/settings', { method: 'PATCH', body: settings }),
 }
 
 export const reviewApi = {
@@ -136,6 +141,7 @@ export const orderApi = {
   create: (order) => request('/orders', { method: 'POST', body: order }),
   updateStatus: (id, status) =>
     request(`/orders/${encodeURIComponent(id)}/status`, { method: 'PATCH', body: { status } }),
+  remove: (id) => request(`/orders/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 }
 
 export { API_URL }

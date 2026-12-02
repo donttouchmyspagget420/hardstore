@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import AdminNav from '../components/AdminNav'
 import ConfirmModal from '../components/ConfirmModal'
 import EmptyState from '../components/EmptyState'
 import ErrorMessage from '../components/ErrorMessage'
@@ -161,6 +162,8 @@ function AdminCategories() {
       </section>
 
       <div className="container py-4 py-lg-5">
+        <AdminNav />
+
         {error && <ErrorMessage message={error} onRetry={refetch} />}
 
         <div className="row g-4">

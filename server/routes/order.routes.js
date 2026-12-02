@@ -1,6 +1,7 @@
 import { Router } from 'express'
 import {
   createOrder,
+  deleteOrder,
   getOrder,
   listOrders,
   updateOrderStatus,
@@ -23,5 +24,6 @@ router.patch(
   validate(updateOrderStatusSchema),
   updateOrderStatus,
 )
+router.delete('/:id', authorize('admin'), deleteOrder)
 
 export default router

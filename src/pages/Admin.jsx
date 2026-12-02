@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import ProductForm from '../components/ProductForm'
+import AdminNav from '../components/AdminNav'
 import SearchBar from '../components/SearchBar'
 import Loader from '../components/Loader'
 import ErrorMessage from '../components/ErrorMessage'
@@ -153,6 +154,8 @@ function Admin() {
       </section>
 
       <div className="container py-4 py-lg-5">
+        <AdminNav />
+
         <div className="row g-3 mb-4">
           <div className="col-sm-6 col-xl-3">
             <div className="admin-stat">

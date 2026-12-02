@@ -18,12 +18,20 @@ export const userModel = {
   },
 
   create(data) {
-    return prisma.user.create({ data })
+    return prisma.user.create({ data, select: publicSelect })
   },
 
   list() {
     return prisma.user.findMany({
       orderBy: { createdAt: 'asc' },
+      select: publicSelect,
+    })
+  },
+
+  update(id, data) {
+    return prisma.user.update({
+      where: { id },
+      data,
       select: publicSelect,
     })
   },
@@ -34,6 +42,14 @@ export const userModel = {
       data: { role },
       select: publicSelect,
     })
+  },
+
+  countOrders(id) {
+    return prisma.order.count({ where: { userId: id } })
+  },
+
+  countAdmins() {
+    return prisma.user.count({ where: { role: 'admin' } })
   },
 
   remove(id) {

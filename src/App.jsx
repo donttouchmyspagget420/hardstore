@@ -15,6 +15,10 @@ import Profile from './pages/Profile'
 import OrderDetail from './pages/OrderDetail'
 import Admin from './pages/Admin'
 import AdminCategories from './pages/AdminCategories'
+import AdminOrders from './pages/AdminOrders'
+import AdminReviews from './pages/AdminReviews'
+import AdminUsers from './pages/AdminUsers'
+import AdminSettings from './pages/AdminSettings'
 import Login from './pages/Login'
 import Register from './pages/Register'
 import AccessDenied from './pages/AccessDenied'
@@ -44,6 +48,10 @@ function App() {
                     <Route element={<ProtectedRoute role="admin" />}>
                       <Route path="admin" element={<Admin />} />
                       <Route path="admin/categorias" element={<AdminCategories />} />
+                      <Route path="admin/pedidos" element={<AdminOrders />} />
+                      <Route path="admin/opiniones" element={<AdminReviews />} />
+                      <Route path="admin/usuarios" element={<AdminUsers />} />
+                      <Route path="admin/configuracion" element={<AdminSettings />} />
                     </Route>
                     <Route path="acceso-denegado" element={<AccessDenied />} />
                     <Route path="*" element={<NotFound />} />
